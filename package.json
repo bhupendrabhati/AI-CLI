@@ -1,0 +1,64 @@
+{
+  "name": "bb-cli",
+  "version": "1.0.0",
+  "description": "BHUPENDRA - A powerful cross-platform CLI tool for AI-assisted development",
+  "main": "dist/index.js",
+  "bin": {
+    "bb": "./bin/bb"
+  },
+  "scripts": {
+    "build": "esbuild src/**/*.ts --outdir=dist --format=cjs --platform=node",
+    "start": "node dist/index.js",
+    "dev": "ts-node src/index.ts",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/**/*.ts",
+    "prepublishOnly": "npm run build && npm test",
+    "pkg:win": "pkg . --targets node18-win-x64 --output dist/bb.exe",
+    "pkg:mac": "pkg . --targets node18-macos-x64 --output dist/bb-macos",
+    "pkg:linux": "pkg . --targets node18-linux-x64 --output dist/bb-linux",
+    "pkg:all": "npm run pkg:win && npm run pkg:mac && npm run pkg:linux"
+  },
+  "keywords": [
+    "cli",
+    "ai",
+    "coding",
+    "assistant",
+    "bhupendra"
+  ],
+  "author": "BHUPENDRA BHATI",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.10.0",
+    "@google/generative-ai": "^0.1.0",
+    "axios": "^1.6.0",
+    "chalk": "^4.1.2",
+    "commander": "^11.0.0",
+    "fs-extra": "^11.0.0",
+    "groq-sdk": "^1.2.1",
+    "inquirer": "^8.2.6",
+    "openai": "^4.0.0",
+    "ora": "^5.4.1",
+    "typescript": "^5.3.3",
+    "uuid": "^9.0.0",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.0",
+    "@types/inquirer": "^9.0.0",
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "@types/uuid": "^9.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "esbuild": "^0.28.1",
+    "eslint": "^8.50.0",
+    "jest": "^29.7.0",
+    "pkg": "^5.8.0",
+    "ts-jest": "^29.1.0",
+    "ts-node": "^10.9.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

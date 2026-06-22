@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+
+const path = require('path');
+const { spawn } = require('child_process');
+
+// Point to the compiled JavaScript entry point
+const scriptPath = path.join(__dirname, '..', 'dist', 'index.js');
+
+const child = spawn(process.execPath, [scriptPath, ...process.argv.slice(2)], {
+  stdio: 'inherit',
+  cwd: process.cwd()
+});
+
+child.on('exit', (code) => {
+  process.exit(code);
+});

@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    name: Build ${{ matrix.output_name }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            bun_target: bun-linux-x64
+            output_name: bb-linux-x64
+          - os: ubuntu-latest
+            bun_target: bun-linux-arm64
+            output_name: bb-linux-arm64
+          - os: windows-latest
+            bun_target: bun-windows-x64
+            output_name: bb-win-x64.exe
+          - os: macos-latest
+            bun_target: bun-darwin-arm64
+            output_name: bb-macos
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build TypeScript
+        run: npm run build
+
+      - name: Create standalone executable
+        run: bun build --compile --target=${{ matrix.bun_target }} dist/index.js --outfile ${{ matrix.output_name }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.output_name }}
+          path: ${{ matrix.output_name }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: List artifacts
+        run: ls -lhR artifacts/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BHUPENDRA ${{ github.ref_name }}
+          body: |
+            ## 🚀 BHUPENDRA ${{ github.ref_name }}
+
+            ### 📦 Downloads
+            | Platform | File |
+            |:---------|:-----|
+            | 🍎 macOS (Apple Silicon) | `bb-macos` |
+            | 🐧 Linux (x64) | `bb-linux-x64` |
+            | 🐧 Linux (ARM64) | `bb-linux-arm64` |
+            | 🪟 Windows (x64) | `bb-win-x64.exe` |
+
+            ### 🔧 Usage
+            ```bash
+            chmod +x bb-macos
+            ./bb-macos
+            ```
+
+            ### 🔑 First time setup
+            Get a free API key at https://console.groq.com/keys, then inside BB-CLI:
+            ```
+            bb config --set groq.apiKey=gsk_your_key_here
+            ```
+          files: |
+            artifacts/bb-macos/bb-macos
+            artifacts/bb-linux-x64/bb-linux-x64
+            artifacts/bb-linux-arm64/bb-linux-arm64
+            artifacts/bb-win-x64.exe/bb-win-x64.exe
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # Optional: Publish to npm
+  publish-npm:
+    needs: build
+    runs-on: ubuntu-latest
+    if: false  # Disabled by default — set to true and add NPM_TOKEN secret to enable
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20.x
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm ci
+      - run: npm run build
+      - run: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
